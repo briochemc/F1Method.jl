@@ -167,7 +167,7 @@ Now you can test how fast and accurate it is!
 ## Custom linear solver
 
 By default F1Method uses Julia's `factorize` / `\` for the inner linear solves.
-You can opt into [LinearSolve.jl](https://github.com/SciML/LinearSolve.jl) by passing a `linsolve` algorithm to the `F1Cache` constructor:
+You can opt into [LinearSolve.jl](https://github.com/SciML/LinearSolve.jl) (v5.11 or later) by passing a `linsolve` algorithm to the `F1Cache` constructor:
 
 ```julia
 using LinearSolve
