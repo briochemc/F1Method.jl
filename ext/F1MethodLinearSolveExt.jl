@@ -41,13 +41,14 @@ function F1Method.solveA!(cache::F1Cache{<:LinearSolve.LinearCache}, b)
     return solve!(cache.linear_cache).u
 end
 
-# `cacheval` is the algorithm's stored Factorization (or, for
-# GenericLUFactorization, a `(LU, ipiv)` tuple whose first element is
-# the factorization). Group A algorithms make `factor' \ B` legal.
+# `cacheval` is the algorithm's stored Factorization, except for
+# GenericLUFactorization, which wraps it: a `(LU, ipiv)` tuple in
+# LinearSolve ≤ 4, and a struct with a `fact` field in LinearSolve 5.
+# Group A algorithms make `factor' \ B` legal.
 # Upstream-recommended idiom for concrete matrices until
 # SciML/LinearSolve.jl#92 ships a first-class adjoint toggle on
 # LinearCache.
-_factor(cv) = cv
+_factor(cv) = hasfield(typeof(cv), :fact) ? cv.fact : cv
 _factor(cv::Tuple) = first(cv)
 F1Method.solveAᵀ!(cache::F1Cache{<:LinearSolve.LinearCache}, B) =
     _factor(cache.linear_cache.cacheval)' \ B

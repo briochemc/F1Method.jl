@@ -1,6 +1,6 @@
 name = "F1Method"
 uuid = "d5605bae-6d76-11e9-2fd7-71bcf42edbaa"
-version = "0.7.2"
+version = "0.7.3"
 authors = ["Benoit Pasquier <briochemc@gmail.com>"]
 
 [deps]
@@ -27,7 +27,7 @@ DifferentiationInterface = "0.7"
 Distributions = "0.25"
 FiniteDiff = "2"
 ForwardDiff = "1"
-LinearSolve = "3, 4"
+LinearSolve = "3, 4, 5"
 Optimization = "4, 5.5"
 OptimizationOptimJL = "0.4"
 SciMLBase = "2, 3.9"
