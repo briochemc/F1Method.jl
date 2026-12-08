@@ -41,16 +41,25 @@ function F1Method.solveA!(cache::F1Cache{<:LinearSolve.LinearCache}, b)
     return solve!(cache.linear_cache).u
 end
 
-# `cacheval` is the algorithm's stored Factorization, except for
-# GenericLUFactorization, which wraps it: a `(LU, ipiv)` tuple in
-# LinearSolve ≤ 4, and a struct with a `fact` field in LinearSolve 5.
-# Group A algorithms make `factor' \ B` legal.
-# Upstream-recommended idiom for concrete matrices until
-# SciML/LinearSolve.jl#92 ships a first-class adjoint toggle on
-# LinearCache.
-_factor(cv) = hasfield(typeof(cv), :fact) ? cv.fact : cv
-_factor(cv::Tuple) = first(cv)
-F1Method.solveAᵀ!(cache::F1Cache{<:LinearSolve.LinearCache}, B) =
-    _factor(cache.linear_cache.cacheval)' \ B
+# LinearSolve ≥ 5.11 solves `adjoint(A) x = b` from the factorization
+# the cache already holds via `solve!(lc; adjoint = true)`.
+# The LinearCache buffers are shaped for the forward solve (`b` and `u`
+# are n×m, like ∇ₚF), whereas the adjoint right-hand side here is
+# ∇ₓfᵀ (n×1), and LinearSolve `copyto!`s the result into `lc.u` without
+# checking its shape. So swap in right-sized buffers for the adjoint
+# solve and put the forward ones back afterwards. The returned array is
+# the temporary `u`, which nothing else references.
+function F1Method.solveAᵀ!(cache::F1Cache{<:LinearSolve.LinearCache}, B)
+    lc = cache.linear_cache
+    b, u = lc.b, lc.u
+    lc.b = copyto!(similar(b, size(B, 1), size(B, 2)), B)
+    lc.u = similar(lc.b)
+    try
+        return solve!(lc; adjoint = true).u
+    finally
+        lc.b = b
+        lc.u = u
+    end
+end
 
 end # module
